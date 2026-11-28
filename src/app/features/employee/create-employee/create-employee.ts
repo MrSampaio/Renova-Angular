@@ -13,6 +13,7 @@ import { Button } from '../../../shared/components/button/button';
 export class CreateEmployee {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private successTimeout: ReturnType<typeof setTimeout> | null = null;
 
   employeeData = {
     name: '',
@@ -54,6 +55,22 @@ export class CreateEmployee {
     this.showConfirmPassword.update((visible) => !visible);
   }
 
+  dismissSuccessMessage(): void {
+    if (this.successTimeout) {
+      clearTimeout(this.successTimeout);
+      this.successTimeout = null;
+    }
+    this.successMessage.set('');
+  }
+
+  private showSuccessFeedback(message: string): void {
+    this.dismissSuccessMessage();
+    this.successMessage.set(message);
+    this.successTimeout = setTimeout(() => {
+      this.successMessage.set('');
+    }, 5000);
+  }
+
   onCancel(): void {
     this.router.navigate(['/catalog']);
   }
@@ -76,7 +93,7 @@ export class CreateEmployee {
     }
 
     this.errorMessage.set('');
-    this.successMessage.set('');
+    this.dismissSuccessMessage();
 
     const name = this.employeeData.name.trim();
     const email = this.employeeData.email.trim();
@@ -111,7 +128,7 @@ export class CreateEmployee {
         next: () => {
           this.isLoading.set(false);
           this.resetForm();
-          this.successMessage.set('Funcionário cadastrado com sucesso!');
+          this.showSuccessFeedback(`Funcionário "${name}" cadastrado com sucesso!`);
         },
         error: (err) => {
           this.isLoading.set(false);

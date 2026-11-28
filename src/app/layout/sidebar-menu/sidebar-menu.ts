@@ -24,7 +24,7 @@ export class SidebarMenu implements OnInit {
   readonly currentUser = this.authService.currentUser;
   readonly isLoggedIn = computed(() => this.authService.currentUser() !== null);
 
-  menuItems: MenuItem[] = [
+  menuItems: MenuItem[] = [ 
     {
       label: 'Área de produtos',
       icon: 'fa-solid fa-box-open',
