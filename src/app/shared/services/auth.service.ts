@@ -8,6 +8,7 @@ import { AuthRequest } from '../models/auth-request.model';
 import { LoginResponse } from '../models/login-response.model';
 import { signUpRequest } from '../models/sign-up-request';
 import { UserProfile } from '../models/user-profile.model';
+import { EmployeeRegistrationRequest } from '../models/employee-registration-request';
 
 @Injectable({
   providedIn: 'root',
@@ -69,5 +70,11 @@ export class AuthService {
       .subscribe({
         error: (err) => console.error('Erro ao realizar logout no servidor:', err),
       });
+  }
+
+  registerEmployee(data: EmployeeRegistrationRequest): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/register-employee`, data, {
+      withCredentials: true,
+    });
   }
 }

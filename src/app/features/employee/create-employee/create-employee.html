@@ -1,1 +1,189 @@
-<p>create-employee works!</p>
+<section class="w-full">
+  <div class="mx-auto w-full max-w-5xl">
+
+    <header class="mb-8">
+      <h1 class="text-2xl font-bold text-slate-900 sm:text-3xl">
+        Cadastrar Funcionário
+      </h1>
+      <p class="mt-2 text-sm text-slate-600 sm:text-base">
+        Preencha os dados abaixo para adicionar um novo membro à equipe.
+      </p>
+    </header>
+
+    <form
+      (ngSubmit)="createEmployee()"
+      class="mx-auto flex w-full max-w-xl flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8"
+    >
+
+      <div class="mb-2 flex items-center gap-4 border-b border-slate-100 pb-5">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-renova-primaria">
+          <i class="fa-solid fa-users text-xl" aria-hidden="true"></i>
+        </div>
+
+        <div>
+          <h2 class="text-base font-bold text-slate-900 sm:text-lg">
+            Dados do Funcionário
+          </h2>
+          <p class="text-xs text-slate-500 sm:text-sm">
+            Complete as informações para cadastrar o funcionário.
+          </p>
+        </div>
+      </div>
+
+      @if (successMessage()) {
+        <div
+          role="status"
+          class="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900 sm:text-sm"
+        >
+          <i class="fa-solid fa-circle-check text-renova-primaria" aria-hidden="true"></i>
+          <span>{{ successMessage() }}</span>
+        </div>
+      }
+
+      @if (errorMessage()) {
+        <div
+          role="alert"
+          class="flex items-center gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700 sm:text-sm"
+        >
+          <i class="fa-solid fa-circle-exclamation text-red-500" aria-hidden="true"></i>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <div class="flex flex-col gap-1.5">
+        <label for="name" class="text-sm font-semibold text-slate-700">
+          Nome completo <span class="text-red-500">*</span>
+        </label>
+        <div class="flex items-center rounded-xl border border-slate-200 px-3.5 py-2.5 transition-colors focus-within:border-renova-primaria focus-within:ring-1 focus-within:ring-renova-primaria">
+          <i class="fa-regular fa-user w-5 text-center text-slate-400" aria-hidden="true"></i>
+          <div class="mx-2.5 h-5 w-px bg-slate-200"></div>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            [(ngModel)]="employeeData.name"
+            placeholder="Digite o nome completo"
+            required
+            class="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="email" class="text-sm font-semibold text-slate-700">
+          E-mail <span class="text-red-500">*</span>
+        </label>
+        <div class="flex items-center rounded-xl border border-slate-200 px-3.5 py-2.5 transition-colors focus-within:border-renova-primaria focus-within:ring-1 focus-within:ring-renova-primaria">
+          <i class="fa-regular fa-envelope w-5 text-center text-slate-400" aria-hidden="true"></i>
+          <div class="mx-2.5 h-5 w-px bg-slate-200"></div>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            [(ngModel)]="employeeData.email"
+            placeholder="Digite o e-mail do funcionário"
+            required
+            class="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="phone" class="text-sm font-semibold text-slate-700">
+          Telefone
+        </label>
+        <div class="flex items-center rounded-xl border border-slate-200 px-3.5 py-2.5 transition-colors focus-within:border-renova-primaria focus-within:ring-1 focus-within:ring-renova-primaria">
+          <i class="fa-solid fa-mobile-screen w-5 text-center text-slate-400" aria-hidden="true"></i>
+          <div class="mx-2.5 h-5 w-px bg-slate-200"></div>
+          <input
+            type="tel"
+            inputmode="numeric"
+            id="phone"
+            name="phone"
+            [(ngModel)]="employeeData.phone"
+            (input)="formatPhone($event)"
+            placeholder="(00) 90000-0000"
+            class="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="password" class="text-sm font-semibold text-slate-700">
+          Senha <span class="text-red-500">*</span>
+        </label>
+        <div class="flex items-center rounded-xl border border-slate-200 px-3.5 py-2.5 transition-colors focus-within:border-renova-primaria focus-within:ring-1 focus-within:ring-renova-primaria">
+          <i class="fa-solid fa-lock w-5 text-center text-slate-400" aria-hidden="true"></i>
+          <div class="mx-2.5 h-5 w-px bg-slate-200"></div>
+          <input
+            [type]="showPassword() ? 'text' : 'password'"
+            id="password"
+            name="password"
+            [(ngModel)]="employeeData.password"
+            placeholder="Crie uma senha"
+            required
+            class="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+          />
+          <button
+            type="button"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword() ? 'Ocultar senha' : 'Mostrar senha'"
+            class="ml-2 cursor-pointer text-slate-400 transition-colors hover:text-slate-600 focus:outline-none"
+          >
+            <i [class]="showPassword() ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash'" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="confirmPassword" class="text-sm font-semibold text-slate-700">
+          Confirmar senha <span class="text-red-500">*</span>
+        </label>
+        <div class="flex items-center rounded-xl border border-slate-200 px-3.5 py-2.5 transition-colors focus-within:border-renova-primaria focus-within:ring-1 focus-within:ring-renova-primaria">
+          <i class="fa-solid fa-lock w-5 text-center text-slate-400" aria-hidden="true"></i>
+          <div class="mx-2.5 h-5 w-px bg-slate-200"></div>
+          <input
+            [type]="showConfirmPassword() ? 'text' : 'password'"
+            id="confirmPassword"
+            name="confirmPassword"
+            [(ngModel)]="confirmPassword"
+            placeholder="Confirme a senha"
+            required
+            class="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+          />
+          <button
+            type="button"
+            (click)="toggleConfirmPasswordVisibility()"
+            [attr.aria-label]="showConfirmPassword() ? 'Ocultar confirmação de senha' : 'Mostrar confirmação de senha'"
+            class="ml-2 cursor-pointer text-slate-400 transition-colors hover:text-slate-600 focus:outline-none"
+          >
+            <i [class]="showConfirmPassword() ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash'" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <p class="text-xs font-medium text-slate-400">
+        <span class="text-red-500">*</span> Campos obrigatórios
+      </p>
+
+      <div class="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <app-button
+          type="button"
+          text="Cancelar"
+          (onClick)="onCancel()"
+          btnClass="w-full cursor-pointer rounded-xl border border-slate-300 bg-white py-3 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-50"
+        ></app-button>
+
+        <app-button
+          type="submit"
+          [disabled]="isLoading()"
+          [text]="isLoading() ? 'Aguarde...' : 'Cadastrar funcionário'"
+          [icon]="isLoading() ? '' : 'fa-solid fa-user-plus'"
+          btnClass="w-full cursor-pointer rounded-xl bg-renova-primaria py-3 text-sm font-bold text-white shadow-sm transition-all hover:brightness-95 disabled:cursor-not-allowed disabled:bg-slate-400"
+        ></app-button>
+      </div>
+
+    </form>
+
+  </div>
+</section>
