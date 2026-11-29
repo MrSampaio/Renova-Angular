@@ -150,6 +150,7 @@
         @for (product of filteredProducts(); track product.productId) {
           <app-product-card
             [product]="product"
+            (viewDetails)="onViewProductDetails($event)"
             (addToCart)="onAddToCart($event)"
             (editProduct)="onEditProduct($event)"
             (deleteProduct)="onDeleteProduct($event)"
@@ -190,6 +191,17 @@
     }
 
   </div>
+
+  <!-- Modal de Detalhes do Produto -->
+  @if (selectedProductForDetails(); as product) {
+    <app-product-details-modal
+      [product]="product"
+      (close)="closeDetailsModal()"
+      (addToCart)="onAddToCartFromModal($event)"
+      (editProduct)="onEditFromModal($event)"
+      (deleteProduct)="onDeleteFromModal($event)"
+    />
+  }
 
   <!-- Modal de Edição de Produto -->
   @if (editingProduct(); as product) {
@@ -261,6 +273,8 @@
       </div>
     </div>
   }
+
+  <!-- Toast de Feedback do Carrinho -->
   @if (cartFeedback(); as feedback) {
     <div
       role="status"

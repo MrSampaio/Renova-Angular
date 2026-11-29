@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ProductCard } from '../../shared/components/product-card/product-card';
+import { ProductDetailsModal } from '../../shared/components/product-details-modal/product-details-modal';
 import { Product, ProductStatus } from '../../shared/models/product.model';
 import { ProductService } from '../../shared/services/product.service';
 import { AuthService } from '../../shared/services/auth.service';
@@ -17,7 +18,7 @@ type SortOption = 'default' | 'price-asc' | 'price-desc';
 @Component({
   selector: 'app-catalog',
   standalone: true,
-  imports: [FormsModule, ProductCard, NewProduct],
+  imports: [FormsModule, ProductCard, NewProduct, ProductDetailsModal],
   templateUrl: './catalog.html',
   styleUrl: './catalog.css',
 })
@@ -71,6 +72,7 @@ export class Catalog implements OnInit {
     () => this.authService.currentUser()?.userRole === UserRole.EMPLOYEE
   );
 
+  selectedProductForDetails = signal<Product | null>(null);
   editingProduct = signal<Product | null>(null);
   productToDelete = signal<Product | null>(null);
   isDeleting = signal<boolean>(false);
@@ -160,6 +162,29 @@ export class Catalog implements OnInit {
           }
         },
       });
+  }
+
+  onViewProductDetails(product: Product): void {
+    this.selectedProductForDetails.set(product);
+  }
+
+  closeDetailsModal(): void {
+    this.selectedProductForDetails.set(null);
+  }
+
+  onAddToCartFromModal(product: Product): void {
+    this.closeDetailsModal();
+    this.onAddToCart(product);
+  }
+
+  onEditFromModal(product: Product): void {
+    this.closeDetailsModal();
+    this.onEditProduct(product);
+  }
+
+  onDeleteFromModal(product: Product): void {
+    this.closeDetailsModal();
+    this.onDeleteProduct(product);
   }
 
   onEditProduct(product: Product): void {

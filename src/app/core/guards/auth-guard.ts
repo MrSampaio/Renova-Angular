@@ -9,6 +9,7 @@ export const authGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
   const platformId = inject(PLATFORM_ID);
 
+  // no SSR o cookie HttpOnly da sessão só está acessível no navegador
   if (!isPlatformBrowser(platformId)) {
     return true;
   }
@@ -21,10 +22,16 @@ export const authGuard: CanActivateFn = (route, state) => {
     map((user) =>
       user
         ? true
-        : router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } })
+        : router.createUrlTree(['/login'], {
+            queryParams: { returnUrl: state.url },
+          })
     ),
     catchError(() =>
-      of(router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } }))
+      of(
+        router.createUrlTree(['/login'], {
+          queryParams: { returnUrl: state.url },
+        })
+      )
     )
   );
 };
