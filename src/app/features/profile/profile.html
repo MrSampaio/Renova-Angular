@@ -1,0 +1,274 @@
+<section class="w-full">
+  <div class="mx-auto flex w-full max-w-5xl flex-col justify-center">
+
+    <header class="mb-8 pt-2">
+      <h1 class="text-2xl font-bold text-slate-900 sm:text-3xl">
+        Minha Conta
+      </h1>
+      <p class="mt-2 text-sm text-slate-600 sm:text-base">
+        Visualize e atualize seus dados pessoais e credenciais de acesso.
+      </p>
+    </header>
+
+    <form
+      (ngSubmit)="saveProfile()"
+      class="w-full rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-8"
+    >
+
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-6">
+        <div class="flex items-center gap-4">
+          <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-renova-primaria text-lg font-bold text-white shadow-xs">
+            {{ userInitials() }}
+          </div>
+
+          <div class="min-w-0">
+            <h2 class="truncate text-base font-bold text-slate-900 sm:text-lg">
+              {{ currentUser()?.name }}
+            </h2>
+            <p class="truncate text-xs text-slate-500 sm:text-sm">
+              {{ currentUser()?.email }}
+            </p>
+          </div>
+        </div>
+
+        <span class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/70 px-3.5 py-1.5 text-xs font-semibold text-renova-primaria">
+          <i
+            [class]="roleLabel() === 'Funcionário' ? 'fa-solid fa-id-badge' : 'fa-regular fa-user'"
+            aria-hidden="true"
+          ></i>
+          <span>Perfil: {{ roleLabel() }}</span>
+        </span>
+      </div>
+
+      @if (successMessage()) {
+        <div
+          role="status"
+          class="mb-6 flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm font-medium text-emerald-900"
+        >
+          <div class="flex items-center gap-3">
+            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-renova-primaria text-white">
+              <i class="fa-solid fa-check text-xs" aria-hidden="true"></i>
+            </div>
+            <span>{{ successMessage() }}</span>
+          </div>
+
+          <button
+            type="button"
+            (click)="dismissSuccessMessage()"
+            aria-label="Fechar aviso"
+            class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-emerald-700 transition-colors hover:bg-emerald-100"
+          >
+            <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
+          </button>
+        </div>
+      }
+
+      @if (errorMessage()) {
+        <div
+          role="alert"
+          class="mb-6 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3.5 text-sm font-medium text-red-700"
+        >
+          <i class="fa-solid fa-circle-exclamation text-base text-red-500" aria-hidden="true"></i>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <div class="mb-6 border-b border-slate-100 pb-6">
+        <h3 class="mb-4 text-sm font-bold uppercase tracking-wider text-slate-400">
+          Informações Pessoais
+        </h3>
+
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+
+          <div class="flex flex-col gap-1.5 md:col-span-2">
+            <label for="profile-name" class="text-sm font-bold text-slate-800">
+              Nome completo <span class="text-red-500">*</span>
+            </label>
+            <div class="flex items-center rounded-xl border border-slate-200 px-3.5 py-3 transition-colors focus-within:border-renova-primaria focus-within:ring-1 focus-within:ring-renova-primaria">
+              <i class="fa-regular fa-user w-5 text-center text-slate-400" aria-hidden="true"></i>
+              <div class="mx-2.5 h-5 w-px bg-slate-200"></div>
+              <input
+                type="text"
+                id="profile-name"
+                name="name"
+                [(ngModel)]="profileData.name"
+                placeholder="Seu nome completo"
+                required
+                class="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="profile-email" class="text-sm font-bold text-slate-800">
+              E-mail <span class="text-red-500">*</span>
+            </label>
+            <div class="flex items-center rounded-xl border border-slate-200 px-3.5 py-3 transition-colors focus-within:border-renova-primaria focus-within:ring-1 focus-within:ring-renova-primaria">
+              <i class="fa-regular fa-envelope w-5 text-center text-slate-400" aria-hidden="true"></i>
+              <div class="mx-2.5 h-5 w-px bg-slate-200"></div>
+              <input
+                type="email"
+                id="profile-email"
+                name="email"
+                [(ngModel)]="profileData.email"
+                placeholder="seuemail@exemplo.com"
+                required
+                class="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="profile-phone" class="text-sm font-bold text-slate-800">
+              Telefone <span class="text-xs font-normal text-slate-400">(opcional)</span>
+            </label>
+            <div class="flex items-center rounded-xl border border-slate-200 px-3.5 py-3 transition-colors focus-within:border-renova-primaria focus-within:ring-1 focus-within:ring-renova-primaria">
+              <i class="fa-solid fa-mobile-screen w-5 text-center text-slate-400" aria-hidden="true"></i>
+              <div class="mx-2.5 h-5 w-px bg-slate-200"></div>
+              <input
+                type="tel"
+                inputmode="numeric"
+                id="profile-phone"
+                name="phone"
+                [(ngModel)]="profileData.phone"
+                (input)="formatPhone($event)"
+                placeholder="(00) 90000-0000"
+                class="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+              />
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="mb-6">
+        <div class="mb-4">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">
+            Segurança e Senha
+          </h3>
+          <p class="mt-1 text-xs text-slate-500">
+            Preencha os campos abaixo apenas se desejar alterar sua senha atual.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+
+          <div class="flex flex-col gap-1.5">
+            <label for="current-password" class="text-sm font-bold text-slate-800">
+              Senha atual
+            </label>
+            <div class="flex items-center rounded-xl border border-slate-200 px-3.5 py-3 transition-colors focus-within:border-renova-primaria focus-within:ring-1 focus-within:ring-renova-primaria">
+              <i class="fa-solid fa-key w-5 text-center text-slate-400" aria-hidden="true"></i>
+              <div class="mx-2.5 h-5 w-px bg-slate-200"></div>
+              <input
+                [type]="showCurrentPassword() ? 'text' : 'password'"
+                id="current-password"
+                name="currentPassword"
+                [(ngModel)]="passwordData.currentPassword"
+                placeholder="••••••••"
+                class="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+              />
+              <button
+                type="button"
+                (click)="showCurrentPassword.set(!showCurrentPassword())"
+                [attr.aria-label]="showCurrentPassword() ? 'Ocultar senha atual' : 'Mostrar senha atual'"
+                class="ml-2 cursor-pointer text-slate-400 transition-colors hover:text-slate-600 focus:outline-none"
+              >
+                <i [class]="showCurrentPassword() ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash'" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="new-password" class="text-sm font-bold text-slate-800">
+              Nova senha
+            </label>
+            <div class="flex items-center rounded-xl border border-slate-200 px-3.5 py-3 transition-colors focus-within:border-renova-primaria focus-within:ring-1 focus-within:ring-renova-primaria">
+              <i class="fa-solid fa-lock w-5 text-center text-slate-400" aria-hidden="true"></i>
+              <div class="mx-2.5 h-5 w-px bg-slate-200"></div>
+              <input
+                [type]="showNewPassword() ? 'text' : 'password'"
+                id="new-password"
+                name="newPassword"
+                [(ngModel)]="passwordData.newPassword"
+                placeholder="Mínimo 6 caracteres"
+                class="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+              />
+              <button
+                type="button"
+                (click)="showNewPassword.set(!showNewPassword())"
+                [attr.aria-label]="showNewPassword() ? 'Ocultar nova senha' : 'Mostrar nova senha'"
+                class="ml-2 cursor-pointer text-slate-400 transition-colors hover:text-slate-600 focus:outline-none"
+              >
+                <i [class]="showNewPassword() ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash'" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="confirm-new-password" class="text-sm font-bold text-slate-800">
+              Confirmar nova senha
+            </label>
+            <div class="flex items-center rounded-xl border border-slate-200 px-3.5 py-3 transition-colors focus-within:border-renova-primaria focus-within:ring-1 focus-within:ring-renova-primaria">
+              <i class="fa-solid fa-lock w-5 text-center text-slate-400" aria-hidden="true"></i>
+              <div class="mx-2.5 h-5 w-px bg-slate-200"></div>
+              <input
+                [type]="showConfirmPassword() ? 'text' : 'password'"
+                id="confirm-new-password"
+                name="confirmNewPassword"
+                [(ngModel)]="passwordData.confirmNewPassword"
+                placeholder="Repita a nova senha"
+                class="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+              />
+              <button
+                type="button"
+                (click)="showConfirmPassword.set(!showConfirmPassword())"
+                [attr.aria-label]="showConfirmPassword() ? 'Ocultar confirmação' : 'Mostrar confirmação'"
+                class="ml-2 cursor-pointer text-slate-400 transition-colors hover:text-slate-600 focus:outline-none"
+              >
+                <i [class]="showConfirmPassword() ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash'" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="flex flex-col justify-between gap-4 border-t border-slate-100 pt-6 sm:flex-row sm:items-center">
+        <p class="text-xs font-medium text-slate-400">
+          <span class="text-red-500">*</span> Campos obrigatórios
+        </p>
+
+        <div class="flex flex-col-reverse gap-3 sm:flex-row">
+          <app-button
+            type="button"
+            text="Descartar alterações"
+            (onClick)="syncFormWithUser()"
+            btnClass="w-full sm:w-auto cursor-pointer rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-50"
+          ></app-button>
+
+          <app-button
+            type="submit"
+            [disabled]="isLoading()"
+            [text]="isLoading() ? 'Salvando...' : 'Salvar alterações'"
+            [icon]="isLoading() ? '' : 'fa-regular fa-floppy-disk'"
+            btnClass="w-full sm:w-auto cursor-pointer rounded-xl bg-renova-primaria px-8 py-3 text-sm font-bold text-white shadow-sm transition-all hover:brightness-95 disabled:cursor-not-allowed disabled:bg-slate-400"
+          ></app-button>
+        </div>
+      </div>
+
+    </form>
+
+  </div>
+
+  @if (successMessage()) {
+    <div
+      role="status"
+      aria-live="polite"
+      class="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-xl bg-renova-primaria px-5 py-3.5 text-sm font-semibold text-white shadow-lg"
+    >
+      <i class="fa-solid fa-circle-check text-base" aria-hidden="true"></i>
+      <span>{{ successMessage() }}</span>
+    </div>
+  }
+</section>
