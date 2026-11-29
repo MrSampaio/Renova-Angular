@@ -24,7 +24,7 @@ export class SidebarMenu implements OnInit {
   readonly currentUser = this.authService.currentUser;
   readonly isLoggedIn = computed(() => this.authService.currentUser() !== null);
 
-  menuItems: MenuItem[] = [ 
+  menuItems: MenuItem[] = [
     {
       label: 'Área de produtos',
       icon: 'fa-solid fa-box-open',
@@ -42,31 +42,6 @@ export class SidebarMenu implements OnInit {
       route: '/my-orders',
       roles: [UserRole.CUSTOMER],
     },
-    // {
-    //   label: 'Realizar novo pedido',
-    //   icon: 'fa-solid fa-bag-shopping',
-    //   route: '/new-order',
-    //   roles: [UserRole.CUSTOMER],
-    // },
-    // {
-    //   label: 'Visualizar pedidos',
-    //   icon: 'fa-regular fa-rectangle-list',
-    //   route: '/admin/orders',
-    //   roles: [UserRole.EMPLOYEE],
-    // },
-    // {
-    //   label: 'Cadastrar produto',
-    //   icon: 'fa-solid fa-box-archive',
-    //   route: '/employee/new-product',
-    //   roles: [UserRole.EMPLOYEE],
-    // },
-    // {
-    //   label: 'Cadastrar funcionário',
-    //   icon: 'fa-solid fa-users',
-    //   route: '/admin/new-employee',
-    //   roles: [UserRole.EMPLOYEE],
-    // },
-
     {
       label: 'Visualizar pedidos',
       icon: 'fa-regular fa-rectangle-list',
@@ -85,11 +60,11 @@ export class SidebarMenu implements OnInit {
       route: '/employee/create-employee',
       roles: [UserRole.EMPLOYEE],
     },
-
     {
       label: 'Minha conta',
       icon: 'fa-regular fa-user',
       route: '/profile',
+      roles: [UserRole.CUSTOMER, UserRole.EMPLOYEE],
     },
     {
       label: 'Ajuda',

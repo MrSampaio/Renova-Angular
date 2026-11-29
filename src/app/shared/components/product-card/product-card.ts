@@ -27,14 +27,24 @@ import { environment } from '../../../../environments/environment.development';
 })
 export class ProductCard {
   private readonly authService = inject(AuthService);
+  private _product!: Product;
 
-  @Input({ required: true }) product!: Product;
+  @Input({ required: true })
+  set product(value: Product) {
+    this._product = value;
+    this.imageHasError = false;
+  }
+
+  get product(): Product {
+    return this._product;
+  }
 
   @Output() addToCart = new EventEmitter<Product>();
   @Output() editProduct = new EventEmitter<Product>();
   @Output() deleteProduct = new EventEmitter<Product>();
+  @Output() viewDetails = new EventEmitter<Product>();
 
-  private apiUrl = `${environment.apiUrl}`;
+  private apiUrl = environment.apiUrl;
 
   imageHasError = false;
 
@@ -81,7 +91,13 @@ export class ProductCard {
     return 'min-h-12 w-full rounded-xl bg-red-600 px-2.5 py-2.5 text-xs sm:text-sm text-white shadow-sm hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2';
   }
 
-  onAddToCart(): void {
+  onCardClick(): void {
+    this.viewDetails.emit(this.product);
+  }
+
+  onAddToCart(event?: Event): void {
+    event?.stopPropagation();
+
     if (!this.isAvailable) {
       return;
     }
@@ -89,11 +105,13 @@ export class ProductCard {
     this.addToCart.emit(this.product);
   }
 
-  onEditProduct(): void {
+  onEditProduct(event?: Event): void {
+    event?.stopPropagation();
     this.editProduct.emit(this.product);
   }
 
-  onDeleteProduct(): void {
+  onDeleteProduct(event?: Event): void {
+    event?.stopPropagation();
     this.deleteProduct.emit(this.product);
   }
 
@@ -112,7 +130,6 @@ export class ProductCard {
       return url;
     }
 
-    const baseUrl = `${this.apiUrl}`;
-    return url.startsWith('/') ? `${baseUrl}${url}` : `${baseUrl}/${url}`;
+    return url.startsWith('/') ? `${this.apiUrl}${url}` : `${this.apiUrl}/${url}`;
   }
 }

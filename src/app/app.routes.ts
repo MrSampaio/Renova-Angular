@@ -1,11 +1,10 @@
 import { Routes } from '@angular/router';
 import { employeeGuard } from './core/guards/employee-guard';
 import { customerGuard } from './core/guards/customer-guard';
+import { authGuard } from './core/guards/auth-guard';
 
 export const routes: Routes = [
-  // ==========================================
-  // ROTAS PÚBLICAS DE TELA CHEIA 
-  // ==========================================
+  // totas públicas fora de customer, employee e do MainLayout
   {
     path: '',
     loadComponent: () => import('./features/landing-page/landing-page').then(c => c.LandingPage),
@@ -18,13 +17,11 @@ export const routes: Routes = [
   },
   {
     path: 'sign-up',
-    loadComponent: () => import('./features/customer/sign-up/sign-up').then(c => c.SignUp),
+    loadComponent: () => import('./features/sign-up/sign-up').then(c => c.SignUp),
     title: 'Faça parte do Renova',
   },
 
-  // ==========================================
-  // ROTAS INTERNAS DA APLICAÇÃO (Com Sidebar)
-  // ==========================================
+  // rotas com o sidebar (MainLayout)
   {
     path: '',
     loadComponent: () => import('./layout/main-layout/main-layout').then(m => m.MainLayout),
@@ -41,10 +38,10 @@ export const routes: Routes = [
       },
       {
         path: 'profile',
+        canActivate: [authGuard],
         loadComponent: () => import('./features/profile/profile').then(c => c.Profile),
-        title: 'Meu Perfil | Renova Bazar',
+        title: 'Minha Conta | Renova Bazar',
       },
-
       {
         path: '',
         canActivate: [customerGuard],
@@ -58,10 +55,9 @@ export const routes: Routes = [
             path: 'my-orders',
             loadComponent: () => import('./features/customer/my-orders/my-orders').then(c => c.MyOrders),
             title: 'Meus Pedidos | Renova Bazar',
-          }
+          },
         ],
       },
-
       {
         path: 'employee',
         canActivate: [employeeGuard],
