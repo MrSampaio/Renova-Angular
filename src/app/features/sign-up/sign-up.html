@@ -1,10 +1,18 @@
 <main class="min-h-screen w-full flex flex-col justify-center items-center bg-renova-bg-primario bg-[url('/fundo-login.png')] bg-cover bg-center bg-no-repeat px-4 py-8 relative">
 
-    <div class="flex flex-col items-center mb-6 text-center z-10">
-        <img src="/logo-renova.png" alt="Logo Renova Bazar" class="h-20 mb-2">
+    <a
+      routerLink="/"
+      aria-label="Voltar para a página inicial do Renova Bazar"
+      class="group z-10 mb-6 flex flex-col items-center rounded-2xl text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-renova-primaria"
+    >
+        <img
+          src="/logo-rb.svg"
+          alt="Logo Renova Bazar"
+          class="mb-2 h-20 w-20 object-contain transition-transform duration-200 group-hover:scale-105"
+        />
         <h1 class="text-renova-primaria font-bold text-2xl tracking-widest uppercase">Renova Bazar</h1>
         <p class="text-gray-500 text-[10px] sm:text-xs tracking-widest uppercase mt-1">Bazar Beneficente • Moda Sustentável</p>
-    </div>
+    </a>
 
     <form (ngSubmit)="signUp()" class="w-full max-w-md bg-white rounded-2xl shadow-xl p-6 sm:p-8 flex flex-col gap-4 z-10">
         
@@ -85,7 +93,6 @@
                 (onClick)="navigateToLogin()"
                 btnClass="bg-white border cursor-pointer border-renova-primaria text-renova-primaria rounded-lg py-3 text-sm hover:bg-gray-50">
             </app-button>
-
             
         </div>
     </form>

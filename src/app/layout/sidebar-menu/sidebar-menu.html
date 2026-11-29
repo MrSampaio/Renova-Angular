@@ -1,7 +1,28 @@
 <aside class="fixed bottom-0 left-0 top-0 z-30 flex min-h-screen w-64 flex-col justify-between border-r border-slate-200 bg-stone-50 p-6">
-  
-  <div class="flex flex-col gap-6">
-    <nav class="mt-2 flex flex-col gap-1.5">
+
+  <div class="flex flex-col gap-5">
+    <a
+      routerLink="/"
+      aria-label="Voltar para a página inicial do Renova Bazar"
+      class="group flex items-center gap-3 border-b border-slate-200/80 pb-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-renova-primaria"
+    >
+      <img
+        src="/logo-rb.svg"
+        alt="Logo Renova Bazar"
+        class="h-11 w-11 shrink-0 object-contain transition-transform duration-200 group-hover:scale-105"
+      />
+
+      <div class="flex flex-col leading-tight">
+        <span class="text-base font-extrabold tracking-wide text-renova-primaria">
+          RENOVA BAZAR
+        </span>
+        <span class="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+          Bazar Beneficente
+        </span>
+      </div>
+    </a>
+
+    <nav class="flex flex-col gap-1.5">
       @for (item of menuItems; track item.label) {
         @if (hasPermission(item)) {
           <a

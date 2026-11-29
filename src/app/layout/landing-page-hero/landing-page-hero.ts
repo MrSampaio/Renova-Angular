@@ -13,7 +13,7 @@ import { Router } from '@angular/router';
 export class LandingPageHero {
    constructor(private router: Router) {}
 
-  navigateToLogin() {
-    this.router.navigate(['/login']);
+  navigateToCatalog() {
+    this.router.navigate(['/catalog']);
   }
 }
