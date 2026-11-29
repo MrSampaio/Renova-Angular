@@ -9,6 +9,8 @@ import { LoginResponse } from '../models/login-response.model';
 import { signUpRequest } from '../models/sign-up-request';
 import { UserProfile } from '../models/user-profile.model';
 import { EmployeeRegistrationRequest } from '../models/employee-registration-request';
+import { UpdateProfileRequest } from '../models/update-profile-request';
+
 
 @Injectable({
   providedIn: 'root',
@@ -76,5 +78,17 @@ export class AuthService {
     return this.http.post<void>(`${this.apiUrl}/register-employee`, data, {
       withCredentials: true,
     });
+  }
+
+  updateProfile(data: UpdateProfileRequest): Observable<UserProfile> {
+    return this.http
+      .put<UserProfile>(`${environment.apiUrl}/users/me`, data, {
+        withCredentials: true,
+      })
+      .pipe(
+        tap((updatedUser) => {
+          this.currentUser.set(updatedUser);
+        })
+      );
   }
 }
