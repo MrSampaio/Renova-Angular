@@ -4,7 +4,7 @@ import { Observable, tap } from 'rxjs';
 import { CreateOrderRequest, Order } from '../models/order.model';
 import { CartService } from './cart.service';
 import { environment } from '../../../environments/environment.development';
-import { PaymentMethod } from '../models/order.model';
+
 
 @Injectable({
   providedIn: 'root',

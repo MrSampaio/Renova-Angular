@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { ProductService } from '../../../shared/services/product.service';
 import { Product } from '../../../shared/models/product.model';
 import { CATEGORY_OPTIONS } from '../../../shared/models/product-categories';
@@ -22,6 +22,7 @@ interface ImageItem {
   templateUrl: './new-product.html',
 })
 export class NewProduct implements OnInit {
+  readonly MAX_PRICE = 999999999.99;
 
   @Input() productToEdit: Product | null = null;
   @Input() isModal = false;
@@ -34,7 +35,6 @@ export class NewProduct implements OnInit {
   categories = CATEGORY_OPTIONS;
   conditions = CONDITION_OPTIONS;
   standardSizes = STANDARD_SIZE_OPTIONS;
-
 
   isEditMode = computed(() => this.productToEdit !== null);
   isSubmitting = signal<boolean>(false);
@@ -63,7 +63,7 @@ export class NewProduct implements OnInit {
   private populateForm(product: Product): void {
     this.name.set(product.productName);
     this.category.set(product.category);
-    this.price.set(this.formatCurrency(product.price));
+    this.price.set(this.formatCurrency(Math.min(product.price, this.MAX_PRICE)));
     this.condition.set(product.condition);
     this.description.set(product.description || '');
 
@@ -84,7 +84,7 @@ export class NewProduct implements OnInit {
 
         return {
           previewUrl: fullUrl,
-          existingUrl: rawUrl, // preserva a string original salva no banco
+          existingUrl: rawUrl,
         };
       });
 
@@ -113,7 +113,6 @@ export class NewProduct implements OnInit {
   removeImage(index: number): void {
     const target = this.imageItems()[index];
 
-    // revoga a URL apenas se for um arquivo novo em memória (blob)
     if (target?.file) {
       URL.revokeObjectURL(target.previewUrl);
     }
@@ -129,26 +128,31 @@ export class NewProduct implements OnInit {
     }
   }
 
-onSubmit(): void {
+  onSubmit(): void {
     if (this.isSubmitting()) {
       return;
     }
 
-    this.isSubmitting.set(true);
     this.errorMessage.set('');
 
     const numericPrice = this.getNumericPrice();
     if (numericPrice <= 0) {
-      this.isSubmitting.set(false);
       this.errorMessage.set('Informe um preço válido maior que zero.');
       return;
     }
+
+    if (numericPrice > this.MAX_PRICE) {
+      this.errorMessage.set('O valor máximo permitido é R$ 999.999.999,99.');
+      return;
+    }
+
+    this.isSubmitting.set(true);
 
     const formData = new FormData();
 
     formData.append('productName', this.name());
     formData.append('category', this.category());
-    formData.append('price', this.price().replace(',', '.'));
+    formData.append('price', numericPrice.toFixed(2));
     formData.append('condition', this.condition());
     formData.append('sizeType', this.sizeType());
     formData.append('description', this.description() || '');
@@ -172,9 +176,11 @@ onSubmit(): void {
         },
         error: (err) => {
           this.isSubmitting.set(false);
-          this.errorMessage.set('Não foi possível salvar as alterações do produto.');
+          this.errorMessage.set(
+            err.error?.message || 'Não foi possível salvar as alterações do produto.'
+          );
           console.error('Error when trying to update product:', err);
-        }
+        },
       });
     } else {
       this.productService.createProduct(formData).subscribe({
@@ -188,9 +194,11 @@ onSubmit(): void {
         },
         error: (err) => {
           this.isSubmitting.set(false);
-          this.errorMessage.set('Não foi possível cadastrar o produto.');
+          this.errorMessage.set(
+            err.error?.message || 'Não foi possível cadastrar o produto.'
+          );
           console.error('Erro ao criar produto:', err);
-        }
+        },
       });
     }
   }
@@ -210,7 +218,8 @@ onSubmit(): void {
 
   onPriceInput(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const digits = input.value.replace(/\D/g, '');
+    // 11 dígitos = 99999999999 -> R$ 999.999.999,99
+    const digits = input.value.replace(/\D/g, '').slice(0, 11);
 
     if (!digits) {
       this.price.set('');
@@ -218,7 +227,7 @@ onSubmit(): void {
       return;
     }
 
-    const numericValue = Number(digits) / 100;
+    const numericValue = Math.min(Number(digits) / 100, this.MAX_PRICE);
     const formatted = this.formatCurrency(numericValue);
 
     this.price.set(formatted);
