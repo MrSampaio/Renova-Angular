@@ -35,9 +35,14 @@ export const routes: Routes = [
         title: 'Produtos | Renova Bazar',
       },
       {
+        path: 'help',
+        loadComponent: () => import('./features/help/help').then(c => c.Help),
+        title: 'Ajuda | Renova Bazar',
+      },
+      {
         path: 'profile',
         loadComponent: () => import('./features/profile/profile').then(c => c.Profile),
-        title: 'Meu Perfil',
+        title: 'Meu Perfil | Renova Bazar',
       },
 
       {
