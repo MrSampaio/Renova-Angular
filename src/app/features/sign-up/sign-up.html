@@ -57,9 +57,21 @@
             <div class="flex items-center border border-gray-300 rounded-lg px-3 py-2 transition-colors focus-within:border-renova-primaria focus-within:ring-1 focus-within:ring-renova-primaria">
                 <i class="fa-solid fa-lock text-gray-400 w-6 text-center"></i>
                 <div class="h-5 w-px bg-gray-300 mx-2"></div>
-                <input type="password" id="password" name="password" [(ngModel)]="registerData.password" placeholder="Sua senha" class="w-full bg-transparent outline-none text-gray-700 placeholder-gray-400 text-sm">
-                <button type="button" class="text-gray-400 hover:text-gray-600 focus:outline-none ml-2 cursor-pointer">
-                    <i class="fa-solid fa-eye-slash"></i>
+                <input
+                  [type]="showPassword() ? 'text' : 'password'"
+                  id="password"
+                  name="password"
+                  [(ngModel)]="registerData.password"
+                  placeholder="Sua senha"
+                  class="w-full bg-transparent outline-none text-gray-700 placeholder-gray-400 text-sm"
+                >
+                <button
+                  type="button"
+                  (click)="togglePasswordVisibility()"
+                  [attr.aria-label]="showPassword() ? 'Ocultar senha' : 'Mostrar senha'"
+                  class="text-gray-400 hover:text-gray-600 focus:outline-none ml-2 cursor-pointer"
+                >
+                    <i [class]="showPassword() ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash'" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
@@ -69,9 +81,21 @@
             <div class="flex items-center border border-gray-300 rounded-lg px-3 py-2 transition-colors focus-within:border-renova-primaria focus-within:ring-1 focus-within:ring-renova-primaria">
                 <i class="fa-solid fa-lock text-gray-400 w-6 text-center"></i>
                 <div class="h-5 w-px bg-gray-300 mx-2"></div>
-                <input type="password" id="confirmPassword" name="confirmPassword" [(ngModel)]="confirmPassword" placeholder="Confirme sua senha" class="w-full bg-transparent outline-none text-gray-700 placeholder-gray-400 text-sm">
-                <button type="button" class="text-gray-400 hover:text-gray-600 focus:outline-none ml-2 cursor-pointer">
-                    <i class="fa-solid fa-eye-slash"></i>
+                <input
+                  [type]="showConfirmPassword() ? 'text' : 'password'"
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  [(ngModel)]="confirmPassword"
+                  placeholder="Confirme sua senha"
+                  class="w-full bg-transparent outline-none text-gray-700 placeholder-gray-400 text-sm"
+                >
+                <button
+                  type="button"
+                  (click)="toggleConfirmPasswordVisibility()"
+                  [attr.aria-label]="showConfirmPassword() ? 'Ocultar confirmação de senha' : 'Mostrar confirmação de senha'"
+                  class="text-gray-400 hover:text-gray-600 focus:outline-none ml-2 cursor-pointer"
+                >
+                    <i [class]="showConfirmPassword() ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash'" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
