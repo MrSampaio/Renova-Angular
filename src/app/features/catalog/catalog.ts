@@ -1,15 +1,16 @@
-import { Component, Inject, OnInit, PLATFORM_ID, computed, signal } from '@angular/core';
+import { Component, Inject, OnInit, PLATFORM_ID, computed, effect, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ProductCard } from '../../shared/components/product-card/product-card';
 import { Product, ProductStatus } from '../../shared/models/product.model';
 import { ProductService } from '../../shared/services/product.service';
 import { AuthService } from '../../shared/services/auth.service';
-import { CATEGORY_OPTIONS } from '../../shared/models/product-categories';
-import { NewProduct } from '../employee/new-product/new-product';
-import { Router } from '@angular/router';
 import { CartService } from '../../shared/services/cart.service';
+import { CATEGORY_OPTIONS } from '../../shared/models/product-categories';
+import { UserRole } from '../../shared/models/user-role';
+import { NewProduct } from '../employee/new-product/new-product';
 
 type SortOption = 'default' | 'price-asc' | 'price-desc';
 
@@ -21,6 +22,7 @@ type SortOption = 'default' | 'price-asc' | 'price-desc';
   styleUrl: './catalog.css',
 })
 export class Catalog implements OnInit {
+  private lastRoleLoaded: UserRole | null | undefined = undefined;
 
   constructor(
     private readonly catalogService: ProductService,
@@ -28,7 +30,24 @@ export class Catalog implements OnInit {
     private readonly router: Router,
     private readonly cartService: CartService,
     @Inject(PLATFORM_ID) private readonly platformId: Object
-  ) {}
+  ) {
+    effect(() => {
+      if (!isPlatformBrowser(this.platformId)) {
+        return;
+      }
+
+      const currentRole = this.authService.currentUser()?.userRole ?? null;
+
+      if (this.lastRoleLoaded !== undefined && this.lastRoleLoaded !== currentRole) {
+        if (currentRole !== UserRole.EMPLOYEE) {
+          this.selectedStatus.set('');
+        }
+        this.loadProducts();
+      }
+
+      this.lastRoleLoaded = currentRole;
+    });
+  }
 
   products = signal<Product[]>([]);
   isLoading = signal<boolean>(false);
@@ -48,7 +67,9 @@ export class Catalog implements OnInit {
     { value: 'SOLD', label: 'Vendida' },
   ];
 
-  isEmployee = computed(() => this.authService.currentUser()?.userRole === 'EMPLOYEE');
+  isEmployee = computed(
+    () => this.authService.currentUser()?.userRole === UserRole.EMPLOYEE
+  );
 
   editingProduct = signal<Product | null>(null);
   productToDelete = signal<Product | null>(null);
@@ -66,8 +87,15 @@ export class Catalog implements OnInit {
     const category = this.selectedCategory();
     const status = this.selectedStatus();
     const sort = this.sortBy();
+    const canSeeAllStatuses = this.isEmployee();
 
     let result = [...this.products()];
+
+    if (!canSeeAllStatuses) {
+      result = result.filter(product => product.status === 'AVAILABLE');
+    } else if (status) {
+      result = result.filter(product => product.status === status);
+    }
 
     if (term) {
       result = result.filter(product =>
@@ -80,10 +108,6 @@ export class Catalog implements OnInit {
       result = result.filter(product => product.category === category);
     }
 
-    if (this.isEmployee() && status) {
-      result = result.filter(product => product.status === status);
-    }
-
     if (sort === 'price-asc') {
       result.sort((a, b) => a.price - b.price);
     } else if (sort === 'price-desc') {
@@ -92,7 +116,6 @@ export class Catalog implements OnInit {
 
     return result;
   });
-
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
@@ -135,7 +158,7 @@ export class Catalog implements OnInit {
           } else {
             this.errorMessage.set('Não foi possível carregar os produtos.');
           }
-        }
+        },
       });
   }
 
@@ -186,7 +209,7 @@ export class Catalog implements OnInit {
         this.productToDelete.set(null);
         this.errorMessage.set('Não foi possível apagar o produto.');
         console.error('Error when trying to delete product:', err);
-      }
+      },
     });
   }
 

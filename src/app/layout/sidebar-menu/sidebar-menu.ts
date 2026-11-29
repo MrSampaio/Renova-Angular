@@ -42,12 +42,12 @@ export class SidebarMenu implements OnInit {
       route: '/my-orders',
       roles: [UserRole.CUSTOMER],
     },
-    {
-      label: 'Realizar novo pedido',
-      icon: 'fa-solid fa-bag-shopping',
-      route: '/new-order',
-      roles: [UserRole.CUSTOMER],
-    },
+    // {
+    //   label: 'Realizar novo pedido',
+    //   icon: 'fa-solid fa-bag-shopping',
+    //   route: '/new-order',
+    //   roles: [UserRole.CUSTOMER],
+    // },
     // {
     //   label: 'Visualizar pedidos',
     //   icon: 'fa-regular fa-rectangle-list',
