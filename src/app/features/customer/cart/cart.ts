@@ -3,17 +3,10 @@ import { CurrencyPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { CartService } from '../../../shared/services/cart.service';
 import { Product } from '../../../shared/models/product.model';
+import { PaymentMethod, PAYMENT_METHOD_OPTIONS } from '../../../shared/models/payment-method';
 import { Button } from '../../../shared/components/button/button';
 import { environment } from '../../../../environments/environment.development';
 import { OrderService } from '../../../shared/services/order.service';
-
-export type PaymentMethod = 'CASH' | 'DEBIT_CARD' | 'CREDIT_CARD' | 'PIX';
-
-interface PaymentOption {
-  value: PaymentMethod;
-  label: string;
-  icon: string;
-}
 
 @Component({
   selector: 'app-cart',
@@ -29,17 +22,12 @@ export class Cart implements OnInit {
 
   errorMessage = signal<string>('');
   selectedIds = signal<Set<string>>(new Set());
-  selectedPaymentMethod = signal<PaymentMethod>('PIX');
+  selectedPaymentMethod = signal<PaymentMethod>(PaymentMethod.PIX);
   isSubmitting = signal<boolean>(false);
   removingItemId = signal<string | null>(null);
   brokenImageIds = signal<Set<string>>(new Set());
 
-  paymentOptions: PaymentOption[] = [
-    { value: 'CASH', label: 'Dinheiro', icon: 'fa-solid fa-money-bill-wave' },
-    { value: 'DEBIT_CARD', label: 'Cartão de débito', icon: 'fa-regular fa-credit-card' },
-    { value: 'CREDIT_CARD', label: 'Cartão de crédito', icon: 'fa-solid fa-credit-card' },
-    { value: 'PIX', label: 'PIX', icon: 'fa-solid fa-qrcode' },
-  ];
+  paymentOptions = PAYMENT_METHOD_OPTIONS;
 
   items = this.cartService.items;
 
